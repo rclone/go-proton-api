@@ -40,6 +40,8 @@ func (c *Client) GetVolumeEvent(ctx context.Context, volumeID, eventID string) (
 		return DriveEvent{}, err
 	}
 
+	// Each page continues from the previous page's EventID; the caller
+	// continues from the last one.
 	for more {
 		var next DriveEvent
 
@@ -48,6 +50,8 @@ func (c *Client) GetVolumeEvent(ctx context.Context, volumeID, eventID string) (
 			return DriveEvent{}, err
 		}
 
+		event.EventID = next.EventID
+		event.Refresh = event.Refresh || next.Refresh
 		event.Events = append(event.Events, next.Events...)
 	}
 
@@ -60,6 +64,8 @@ func (c *Client) GetShareEvent(ctx context.Context, shareID, eventID string) (Dr
 		return DriveEvent{}, err
 	}
 
+	// Each page continues from the previous page's EventID; the caller
+	// continues from the last one.
 	for more {
 		var next DriveEvent
 
@@ -68,6 +74,8 @@ func (c *Client) GetShareEvent(ctx context.Context, shareID, eventID string) (Dr
 			return DriveEvent{}, err
 		}
 
+		event.EventID = next.EventID
+		event.Refresh = event.Refresh || next.Refresh
 		event.Events = append(event.Events, next.Events...)
 	}
 
