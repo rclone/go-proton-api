@@ -10,13 +10,18 @@ import (
 )
 
 func (c *Client) ListChildren(ctx context.Context, shareID, linkID string, showAll bool) ([]Link, error) {
-	var res struct {
-		Links []Link
-	}
-
 	var links []Link
 
 	for page := 0; ; page++ {
+		// Decode each page into a fresh value. Reusing one result across pages
+		// lets the JSON decoder write into the previous page's backing array and
+		// its non-nil *FileProperties/*FolderProperties pointers, which links
+		// already appended to the result still share. That makes earlier links
+		// carry another file's properties (e.g. its ContentKeyPacket).
+		var res struct {
+			Links []Link
+		}
+
 		if err := c.do(ctx, func(r *resty.Request) (*resty.Response, error) {
 			return r.
 				SetQueryParams(map[string]string{
